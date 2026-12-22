@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dino Game — v01 (Datastar Client Signals)</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script src="game.js"></script>
+    <script
+      type="module"
+      src="https://cdn.jsdelivr.net/gh/starfederation/datastar@v1.0.5/bundles/datastar.js"
+    ></script>
+  </head>
+  <body
+    data-signals="{
+      status: 'waiting',
+      lastTime: 0,
+      scale: 1,
+      speed: 1,
+      dinoY: 135.83,
+      jumpPressed: false,
+      jumpInProgress: false,
+      falling: false,
+      walkTimer: 200,
+      walkFrame: 0,
+      groundX: 0,
+      score: 0,
+      hi: 0,
+      canRestart: true,
+      restartTimer: 0,
+      nextCactus: 800,
+      c1x: -200, c1t: 0,
+      c2x: -200, c2t: 1,
+      c3x: -200, c3t: 2
+    }"
+    data-init="
+      $hi = Number(localStorage.getItem('highScore') || 0);
+      $lastTime = performance.now();
+      $scale = dinoGame.getScale();
+    "
+    data-on:resize__window="$scale = dinoGame.getScale()"
+    data-on:keydown__window="
+      if (evt.code === 'Space' && !evt.repeat) {
+        evt.preventDefault();
+        if ($status === 'waiting' || ($status === 'gameover' && $canRestart)) {
+          $status = 'playing'; $speed = 1; $dinoY = 135.83;
+          $jumpPressed = false; $jumpInProgress = false; $falling = false;
+          $groundX = 0; $score = 0; $nextCactus = 800;
+          $c1x = -200; $c2x = -200; $c3x = -200;
+          $lastTime = performance.now();
+        } else if ($status === 'playing') {
+          $jumpPressed = true;
+        }
+      }
+    "
+    data-on:keyup__window="evt.code === 'Space' && ($jumpPressed = false)"
+    data-on:touchstart__window="
+      if ($status === 'waiting' || ($status === 'gameover' && $canRestart)) {
+        $status = 'playing'; $speed = 1; $dinoY = 135.83;
+        $jumpPressed = false; $jumpInProgress = false; $falling = false;
+        $groundX = 0; $score = 0; $nextCactus = 800;
+        $c1x = -200; $c2x = -200; $c3x = -200;
+        $lastTime = performance.now();
+      } else if ($status === 'playing') {
+        $jumpPressed = true;
+      }
+    "
+    data-on:touchend__window="$jumpPressed = false"
+    data-on-interval__duration.16ms="
+      const n = dinoGame.tick({
+        status: $status, lastTime: $lastTime, speed: $speed,
+        dinoY: $dinoY, jumpPressed: $jumpPressed, jumpInProgress: $jumpInProgress,
+        falling: $falling, walkTimer: $walkTimer, walkFrame: $walkFrame,
+        groundX: $groundX, score: $score, hi: $hi,
+        canRestart: $canRestart, restartTimer: $restartTimer,
+        nextCactus: $nextCactus,
+        c1x: $c1x, c1t: $c1t, c2x: $c2x, c2t: $c2t, c3x: $c3x, c3t: $c3t
+      });
+      $status = n.status; $lastTime = n.lastTime; $speed = n.speed;
+      $dinoY = n.dinoY; $jumpPressed = n.jumpPressed; $jumpInProgress = n.jumpInProgress;
+      $falling = n.falling; $walkTimer = n.walkTimer; $walkFrame = n.walkFrame;
+      $groundX = n.groundX; $score = n.score; $hi = n.hi;
+      $canRestart = n.canRestart; $restartTimer = n.restartTimer;
+      $nextCactus = n.nextCactus;
+      $c1x = n.c1x; $c1t = n.c1t; $c2x = n.c2x; $c2t = n.c2t; $c3x = n.c3x; $c3t = n.c3t;
+    "
+  >
+    <div class="header">
+      <h1>Dino Game — v01 (Pure Datastar Client Signals)</h1>
+      <p>Zero backend — signals, data binds, and a pure JS physics helper.</p>
+    </div>
+
+    <div class="stage-wrap">
+      <div class="stage" data-style:transform="`scale(${$scale})`">
+        <!-- Dual seamless ground sprites -->
+        <img
+          class="ground"
+          src="../images/ground.png"
+          alt=""
+          data-style:transform="`translate3d(${$groundX}px, 0, 0)`"
+        />
+        <img
+          class="ground"
+          src="../images/ground.png"
+          alt=""
+          data-style:transform="`translate3d(${$groundX + 2400}px, 0, 0)`"
+        />
+
+        <!-- Fixed 3-slot cactus pool -->
+        <img
+          class="cactus"
+          alt=""
+          data-show="$c1x >= -100"
+          data-attr:src="dinoGame.cactusSrc($c1t)"
+          data-style:width="dinoGame.cactusWidth($c1t)"
+          data-style:height="dinoGame.cactusHeight($c1t)"
+          data-style:transform="`translate3d(${$c1x}px, 0, 0)`"
+        />
+        <img
+          class="cactus"
+          alt=""
+          data-show="$c2x >= -100"
+          data-attr:src="dinoGame.cactusSrc($c2t)"
+          data-style:width="dinoGame.cactusWidth($c2t)"
+          data-style:height="dinoGame.cactusHeight($c2t)"
+          data-style:transform="`translate3d(${$c2x}px, 0, 0)`"
+        />
+        <img
+          class="cactus"
+          alt=""
+          data-show="$c3x >= -100"
+          data-attr:src="dinoGame.cactusSrc($c3t)"
+          data-style:width="dinoGame.cactusWidth($c3t)"
+          data-style:height="dinoGame.cactusHeight($c3t)"
+          data-style:transform="`translate3d(${$c3x}px, 0, 0)`"
+        />
+
+        <!-- Dino player sprite -->
+        <img
+          class="dino"
+          alt="Dino"
+          data-attr:src="dinoGame.dinoSrc($status, $jumpInProgress, $walkFrame)"
+          data-style:transform="`translate3d(10px, ${$dinoY}px, 0)`"
+        />
+
+        <!-- Score HUD -->
+        <div class="hud">
+          <span class="hi" data-text="`HI ${String($hi).padStart(6, '0')}`">HI 000000</span>
+          <span data-text="String(Math.floor($score)).padStart(6, '0')">000000</span>
+        </div>
+
+        <!-- Overlays -->
+        <div class="overlay" data-show="$status === 'waiting'">
+          Tap Screen or Press Space To Start
+        </div>
+        <div class="overlay game-over" data-show="$status === 'gameover'">
+          GAME OVER
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

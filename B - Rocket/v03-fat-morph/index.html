@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dino Game — B/v03 (Datastar Rocket Fat Morph + Brotli)</title>
+    <link rel="stylesheet" href="../v01-client-signals/styles.css" />
+    <style>
+      .fm-host, .fm-host .stage { position: relative; width: 800px; height: 200px; }
+      .fm-host .ground { position: absolute; bottom: 0; left: 0; width: 2400px; height: 24px; pointer-events: none; }
+      .fm-host .dino { position: absolute; top: 0; left: 0; width: 58.67px; height: 62.67px; pointer-events: none; }
+      .fm-host .cactus { position: absolute; bottom: 0; left: 0; pointer-events: none; }
+      .fm-host .hud { position: absolute; top: 10px; right: 16px; font-family: Georgia, serif; font-size: 20px; color: #525250; letter-spacing: 1px; pointer-events: none; }
+      .fm-host .hud .hi { margin-right: 24px; opacity: 0.75; }
+      .fm-host .overlay { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 40px; color: grey; pointer-events: none; text-align: center; }
+      .fm-host .overlay.game-over { font-size: 70px; }
+    </style>
+    <script type="module" src="https://cdn.jsdelivr.net/gh/starfederation/datastar@v1.0.5/bundles/datastar-rocket.js"></script>
+    <script type="module" src="dino-fat-morph.js"></script>
+  </head>
+  <body>
+    <div class="header">
+      <h1>Dino Game — B/v03 (Datastar Rocket &lt;dino-fat-morph&gt; + Brotli)</h1>
+      <p>Server-driven fat-morph stage with Brotli SSE, encapsulated as a Rocket component.</p>
+    </div>
+
+    <div class="stage-wrap">
+      <dino-fat-morph endpoint="/v04"></dino-fat-morph>
+    </div>
+  </body>
+</html>

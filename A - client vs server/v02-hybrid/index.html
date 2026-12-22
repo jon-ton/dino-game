@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dino Game — v02 (Datastar Hybrid)</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script src="game.js" defer></script>
+    <script
+      type="module"
+      src="https://cdn.jsdelivr.net/gh/starfederation/datastar@v1.0.5/bundles/datastar.js"
+    ></script>
+  </head>
+  <body
+    data-signals="{ server: { status: 'waiting', speed: 1, score: 0, hi: 0, dinoY: 135.83, cacti: [] } }"
+    data-init="@get('/v02/stream')"
+    data-effect="window.hybrid && window.hybrid.syncFromServer($server)"
+    data-on:keydown__window="evt.code === 'Space' && !evt.repeat && (evt.preventDefault(), window.hybrid.localJumpDown(), @post('/v02/input?act=down'))"
+    data-on:keyup__window="evt.code === 'Space' && (window.hybrid.localJumpUp(), @post('/v02/input?act=up'))"
+    data-on:touchstart__window="window.hybrid.localJumpDown(), @post('/v02/input?act=down')"
+    data-on:touchend__window="window.hybrid.localJumpUp(), @post('/v02/input?act=up')"
+  >
+    <div class="header">
+      <h1>Dino Game — v02 (Hybrid: Server Authority + Client Interpolation)</h1>
+      <p>Server pushes HUD/overlays &amp; 10 Hz checkpoints; client JS + CSS keep 60fps feel.</p>
+    </div>
+
+    <div class="stage-wrap">
+      <div id="stage" class="stage">
+        <div id="ground-track" class="ground-track">
+          <img src="/images/ground.png" alt="" />
+          <img src="/images/ground.png" alt="" />
+        </div>
+        <div id="cacti-layer"></div>
+        <img id="dino" class="dino" src="/images/standing_still.png" alt="Dino" />
+        <div id="hud" class="hud">
+          <span class="hi">HI 000000</span><span>000000</span>
+        </div>
+        <div id="overlay" class="overlay">Tap Screen or Press Space To Start</div>
+      </div>
+    </div>
+
+    <div class="meta">
+      Server speed: <span data-text="`${Number($server.speed).toFixed(2)}x`">1.00x</span>
+      &nbsp;|&nbsp; Status: <span data-text="$server.status">waiting</span>
+    </div>
+  </body>
+</html>

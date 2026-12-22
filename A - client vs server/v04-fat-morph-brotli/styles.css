@@ -1,0 +1,120 @@
+* {
+  padding: 0;
+  margin: 0;
+  box-sizing: border-box;
+}
+
+body {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  min-height: 100vh;
+  font-family: Verdana, sans-serif;
+  background: #fff;
+  color: #525250;
+  user-select: none;
+  touch-action: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: rgba(255, 255, 255, 0);
+}
+
+.header {
+  margin-bottom: 16px;
+  text-align: center;
+}
+
+.header h1 {
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.header p {
+  font-size: 0.85rem;
+  color: #888;
+}
+
+.stage-wrap {
+  width: min(96vw, 800px);
+  aspect-ratio: 4 / 1;
+  border: 1px solid #888;
+  position: relative;
+  overflow: hidden;
+  background: #fff;
+}
+
+.stage-scaler {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 800px;
+  height: 200px;
+  transform-origin: top left;
+}
+
+.stage {
+  position: relative;
+  width: 800px;
+  height: 200px;
+}
+
+.ground {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 2400px;
+  height: 24px;
+  will-change: transform;
+  pointer-events: none;
+}
+
+.dino {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 58.67px;
+  height: 62.67px;
+  will-change: transform;
+  pointer-events: none;
+}
+
+.cactus {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  will-change: transform;
+  pointer-events: none;
+}
+
+.hud {
+  position: absolute;
+  top: 10px;
+  right: 16px;
+  font-family: Georgia, serif;
+  font-size: 20px;
+  color: #525250;
+  letter-spacing: 1px;
+  pointer-events: none;
+}
+
+.hud .hi {
+  margin-right: 24px;
+  opacity: 0.75;
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 40px;
+  color: grey;
+  pointer-events: none;
+  text-align: center;
+}
+
+.overlay.game-over {
+  font-size: 70px;
+}

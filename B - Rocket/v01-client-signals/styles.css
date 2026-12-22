@@ -1,0 +1,128 @@
+* {
+  padding: 0;
+  margin: 0;
+  box-sizing: border-box;
+}
+
+body {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  min-height: 100vh;
+  font-family: Verdana, sans-serif;
+  background: #fff;
+  color: #525250;
+  user-select: none;
+  touch-action: none;
+}
+
+.header {
+  margin-bottom: 16px;
+  text-align: center;
+}
+
+.header h1 {
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.header p {
+  font-size: 0.85rem;
+  color: #888;
+}
+
+.stage-wrap {
+  width: min(96vw, 800px);
+}
+
+dino-game {
+  display: block;
+  outline: none;
+}
+
+.dg-card {
+  background: #fff;
+  border: 1px solid #888;
+  overflow: hidden;
+}
+
+.dg-label {
+  display: none;
+}
+
+.dg-stage-wrap {
+  width: 100%;
+  aspect-ratio: 4 / 1;
+  position: relative;
+  overflow: hidden;
+  user-select: none;
+  touch-action: none;
+}
+
+.dg-stage {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 800px;
+  height: 200px;
+  transform-origin: top left;
+}
+
+.dg-ground {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 2400px;
+  height: 24px;
+  pointer-events: none;
+}
+
+.dg-dino {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 58.67px;
+  height: 62.67px;
+  pointer-events: none;
+}
+
+.dg-cactus {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  pointer-events: none;
+}
+
+.dg-hud {
+  position: absolute;
+  top: 10px;
+  right: 16px;
+  font-family: Georgia, serif;
+  font-size: 20px;
+  color: #525250;
+  letter-spacing: 1px;
+  pointer-events: none;
+}
+
+.dg-hud .hi {
+  margin-right: 24px;
+  opacity: 0.75;
+}
+
+.dg-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 40px;
+  color: grey;
+  pointer-events: none;
+  text-align: center;
+}
+
+.dg-overlay.dg-gameover {
+  font-size: 70px;
+}

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dino Game — v04 (Datastar Fat Morph + Brotli)</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script
+      type="module"
+      src="https://cdn.jsdelivr.net/gh/starfederation/datastar@v1.0.5/bundles/datastar.js"
+    ></script>
+  </head>
+  <body
+    data-signals="{ scale: 1 }"
+    data-init="$scale = Math.min(window.innerWidth * 0.96, 800) / 800; @get('/v04/stream')"
+    data-on:resize__window="$scale = Math.min(window.innerWidth * 0.96, 800) / 800"
+    data-on:keydown__window="evt.code === 'Space' && !evt.repeat && (evt.preventDefault(), @post('/v04/input?act=down'))"
+    data-on:keyup__window="evt.code === 'Space' && @post('/v04/input?act=up')"
+    data-on:touchstart__window="@post('/v04/input?act=down')"
+    data-on:touchend__window="@post('/v04/input?act=up')"
+  >
+    <div class="header">
+      <h1>Dino Game — v04 (Pure Go Fat Morph + Brotli SSE)</h1>
+      <p>Same zero-JS server-driven HTML morph as v03, streamed with Brotli compression.</p>
+    </div>
+
+    <div class="stage-wrap">
+      <div class="stage-scaler" data-style:transform="`scale(${$scale})`">
+        <div id="stage" class="stage">
+          <div id="overlay" class="overlay">Connecting...</div>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

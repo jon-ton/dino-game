@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Datastar Dino Game — Compare v01–v04</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        font-family: system-ui, -apple-system, sans-serif;
+        background: #f1f3f5;
+        color: #222;
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+      }
+      .bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0.5rem 1rem;
+        background: #fff;
+        border-bottom: 1px solid #ddd;
+        font-size: 0.9rem;
+      }
+      .bar strong {
+        font-weight: 600;
+      }
+      .bar .hint {
+        color: #555;
+      }
+      .bar a {
+        color: #0066cc;
+        text-decoration: none;
+      }
+      .grid {
+        flex: 1;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        grid-template-rows: 1fr 1fr 1fr;
+        gap: 8px;
+        padding: 8px;
+        min-height: 0;
+      }
+      .cell {
+        display: flex;
+        flex-direction: column;
+        background: #fff;
+        border: 1px solid #ccc;
+        border-radius: 6px;
+        overflow: hidden;
+        min-height: 0;
+      }
+      .cell-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 4px 10px;
+        background: #fafafa;
+        border-bottom: 1px solid #e5e5e5;
+        font-size: 0.8rem;
+        font-weight: 600;
+      }
+      .cell-head-right {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .stat {
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 0.72rem;
+        font-weight: 400;
+        color: #555;
+        background: #eef1f4;
+        padding: 1px 6px;
+        border-radius: 4px;
+      }
+      .cell-head a {
+        font-weight: 400;
+        color: #0066cc;
+        text-decoration: none;
+      }
+      iframe {
+        flex: 1;
+        width: 100%;
+        height: 100%;
+        border: 0;
+        background: #fff;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="bar">
+      <div>
+        <strong>Datastar Dino — All 4 Side-by-Side</strong>
+        <span class="hint">&nbsp;• Click this bar, then press <code>Space</code> to drive all 4 at once</span>
+      </div>
+      <a href="/">← Index</a>
+    </div>
+
+    <div class="grid">
+      <div class="cell">
+        <div class="cell-head">
+          <span>v01 — Pure Client Signals</span>
+          <div class="cell-head-right">
+            <span class="stat" id="stat-v01">server: 0% CPU • 0 KB/s</span>
+            <a href="/v01/" target="_blank">open ↗</a>
+          </div>
+        </div>
+        <iframe id="f1" src="/v01/"></iframe>
+      </div>
+      <div class="cell">
+        <div class="cell-head">
+          <span>v02 — Hybrid (Server + Client rAF)</span>
+          <div class="cell-head-right">
+            <span class="stat" id="stat-v02">loading...</span>
+            <a href="/v02/" target="_blank">open ↗</a>
+          </div>
+        </div>
+        <iframe id="f2" src="/v02/"></iframe>
+      </div>
+      <div class="cell">
+        <div class="cell-head">
+          <span>v03 — Server Fat Morph (SSE)</span>
+          <div class="cell-head-right">
+            <span class="stat" id="stat-v03">loading...</span>
+            <a href="/v03/" target="_blank">open ↗</a>
+          </div>
+        </div>
+        <iframe id="f3" src="/v03/"></iframe>
+      </div>
+      <div class="cell">
+        <div class="cell-head">
+          <span>v04 — Pure Go Fat Morph + Brotli SSE</span>
+          <div class="cell-head-right">
+            <span class="stat" id="stat-v04">loading...</span>
+            <a href="/v04/" target="_blank">open ↗</a>
+          </div>
+        </div>
+        <iframe id="f4" src="/v04/"></iframe>
+      </div>
+      <div class="cell" style="grid-column: span 2;">
+        <div class="cell-head">
+          <span>Live Metrics Comparison (v01–v04)</span>
+          <div class="cell-head-right">
+            <span class="stat" id="stat-summary">polling 1s</span>
+          </div>
+        </div>
+        <div style="padding: 8px 10px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.75rem; overflow: auto; flex: 1;">
+          <table style="width: 100%; border-collapse: collapse; margin-bottom: 8px;">
+            <thead>
+              <tr style="text-align: left; border-bottom: 1px solid #ddd; color: #555;">
+                <th style="padding: 2px 4px;">Version</th>
+                <th style="padding: 2px 4px;">Page</th>
+                <th style="padding: 2px 4px;">Lib</th>
+                <th style="padding: 2px 4px;">Srv CPU</th>
+                <th style="padding: 2px 4px;">Stream</th>
+              </tr>
+            </thead>
+            <tbody id="metrics-tbody">
+              <tr><td colspan="5" style="padding: 4px; color: #888;">Waiting for metrics...</td></tr>
+            </tbody>
+          </table>
+          <div id="metrics-log" style="color: #555; font-size: 0.7rem; line-height: 1.4; border-top: 1px solid #eee; padding-top: 6px; white-space: pre;"></div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const frames = Array.from(document.querySelectorAll("iframe"));
+
+      function forwardKey(type, e) {
+        if (e.code !== "Space") return;
+        e.preventDefault();
+        for (const frame of frames) {
+          const win = frame.contentWindow;
+          if (!win) continue;
+          const evt = new win.KeyboardEvent(type, {
+            code: e.code,
+            key: e.key,
+            repeat: e.repeat,
+            bubbles: true,
+            cancelable: true,
+          });
+          // v01-v03 listen on window; v04 <dino-game> listens on the element itself
+          win.dispatchEvent(evt);
+          const rocketEls = win.document.querySelectorAll("dino-game");
+          for (const el of rocketEls) {
+            el.dispatchEvent(
+              new win.KeyboardEvent(type, {
+                code: e.code,
+                key: e.key,
+                repeat: e.repeat,
+                bubbles: true,
+                cancelable: true,
+              })
+            );
+          }
+        }
+      }
+
+      window.addEventListener("keydown", (e) => forwardKey("keydown", e));
+      window.addEventListener("keyup", (e) => forwardKey("keyup", e));
+
+      async function pollMetrics() {
+        try {
+          const res = await fetch("/metrics");
+          const m = await res.json();
+          const mem = `${m.memMB.toFixed(1)} MB`;
+          const cpu = `${m.cpuPct.toFixed(1)}% CPU`;
+          const kb = (n) => `${(n / 1024).toFixed(1)} KB`;
+          const ps = m.pageSizes || {};
+          const lib = "datastar ~10 KB";
+          document.getElementById("stat-v01").textContent =
+            `page: ${kb(ps.v01 || 0)} • ${lib} • 0% srv CPU`;
+          document.getElementById("stat-v02").textContent =
+            `page: ${kb(ps.v02 || 0)} • ${lib} • ${m.v02CPUPct.toFixed(2)}% CPU • ${m.v02KBs.toFixed(1)} KB/s`;
+          document.getElementById("stat-v03").textContent =
+            `page: ${kb(ps.v03 || 0)} • ${lib} • ${m.v03CPUPct.toFixed(2)}% CPU • ${m.v03KBs.toFixed(1)} KB/s`;
+          document.getElementById("stat-v04").textContent =
+            `page: ${kb(ps.v04 || 0)} • ${lib} • ${m.v05CPUPct.toFixed(2)}% CPU • ${m.v05KBs.toFixed(1)} KB/s (br)`;
+
+          document.getElementById("metrics-tbody").innerHTML = [
+            ["v01 Signals", kb(ps.v01 || 0), "~10 KB", "0.00%", "0.0 KB/s"],
+            ["v02 Hybrid", kb(ps.v02 || 0), "~10 KB", `${m.v02CPUPct.toFixed(2)}%`, `${m.v02KBs.toFixed(1)} KB/s`],
+            ["v03 Fat Morph", kb(ps.v03 || 0), "~10 KB", `${m.v03CPUPct.toFixed(2)}%`, `${m.v03KBs.toFixed(1)} KB/s`],
+            ["v04 Brotli", kb(ps.v04 || 0), "~10 KB", `${m.v05CPUPct.toFixed(2)}%`, `${m.v05KBs.toFixed(1)} KB/s (br)`],
+          ]
+            .map(
+              (r) =>
+                `<tr style="border-bottom: 1px solid #f0f0f0;">${r
+                  .map((c) => `<td style="padding: 2px 4px;">${c}</td>`)
+                  .join("")}</tr>`
+            )
+            .join("");
+
+          const logEl = document.getElementById("metrics-log");
+          const ts = new Date().toLocaleTimeString();
+          const line = `[${ts}] v02=${m.v02KBs.toFixed(1)}KB/s  v03=${m.v03KBs.toFixed(1)}KB/s  v04(br)=${m.v05KBs.toFixed(1)}KB/s  heap=${m.memMB.toFixed(1)}MB`;
+          const lines = (logEl.textContent ? logEl.textContent.split("\n") : []);
+          lines.unshift(line);
+          logEl.textContent = lines.slice(0, 8).join("\n");
+        } catch {}
+      }
+      pollMetrics();
+      setInterval(pollMetrics, 1000);
+    </script>
+  </body>
+</html>
