@@ -25,6 +25,7 @@ rocket("dino-game", {
     label: string.trim.default("Dino"),
     initialSpeed: number.default(1),
     theme: string.default("light"),
+    jumpKey: string.default("both"),
   }),
 
   onFirstRender: ({ $$, props, host, cleanup }) => {
@@ -70,8 +71,16 @@ rocket("dino-game", {
       lastTime = performance.now();
     };
 
+    const matchesKey = (code) => {
+      if (props.jumpKey === "Space") return code === "Space";
+      if (props.jumpKey === "Enter") return code === "Enter";
+      if (props.jumpKey === "ShiftRight") return code === "ShiftRight";
+      if (props.jumpKey === "Backspace") return code === "Backspace";
+      return code === "Space" || code === "Enter";
+    };
+
     const onKeyDown = (e) => {
-      if ((e.code !== "Space" && e.code !== "Enter") || e.repeat) return;
+      if (!matchesKey(e.code) || e.repeat) return;
       e.preventDefault();
       if ($$.status === "waiting" || ($$.status === "gameover" && canRestart)) {
         reset();
@@ -80,7 +89,7 @@ rocket("dino-game", {
       }
     };
     const onKeyUp = (e) => {
-      if (e.code === "Space" || e.code === "Enter") jumpPressed = false;
+      if (matchesKey(e.code)) jumpPressed = false;
     };
     const onPointerDown = () => {
       host.focus();

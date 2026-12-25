@@ -489,8 +489,13 @@ func main() {
 	})
 
 	// Side-by-side comparison views
-	mux.Handle("/compare-a/", http.StripPrefix("/compare-a/", http.FileServer(http.Dir("compare-a"))))
-	mux.Handle("/compare-b/", http.StripPrefix("/compare-b/", http.FileServer(http.Dir("compare-b"))))
+	mux.HandleFunc("GET /compare-a/{$}", func(w http.ResponseWriter, r *http.Request) {
+		http.ServeFile(w, r, "A - client vs server/index.html")
+	})
+	mux.HandleFunc("GET /compare-b/{$}", func(w http.ResponseWriter, r *http.Request) {
+		http.ServeFile(w, r, "B - Rocket/index.html")
+	})
+	mux.Handle("/compare-play/", http.StripPrefix("/compare-play/", http.FileServer(http.Dir("compare-play"))))
 	mux.Handle("/compare/", http.RedirectHandler("/compare-a/", http.StatusFound))
 
 	// v03 session (separate from v02 so both can run independently)
@@ -642,6 +647,8 @@ func main() {
   <a href="/compare-a/"><strong>Compare A — Client vs Server →</strong></a>
   &nbsp;|&nbsp;
   <a href="/compare-b/"><strong>Compare B — Rocket Components →</strong></a>
+  &nbsp;|&nbsp;
+  <a href="/compare-play/"><strong>Play — 2-Player Split Screen →</strong></a>
 </p>
 <ul>
   <li><a href="/v01/">v01 — Pure Client Signals &amp; Binds</a></li>
